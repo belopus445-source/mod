@@ -1,0 +1,64 @@
+name: Inspect released APK
+
+on:
+  push:
+    branches:
+      - arena/fbcd1382-mod
+    paths:
+      - .github/workflows/inspect-apk.yml
+      - scripts/inspect_apk.py
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inspect:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - name: Check out inspection code
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Java for apktool
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Install apktool
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes apktool
+
+      - name: Download release APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/apk-input"
+          gh release download rawapk \
+            --repo "$GITHUB_REPOSITORY" \
+            --pattern default.apk \
+            --dir "$RUNNER_TEMP/apk-input"
+          test -s "$RUNNER_TEMP/apk-input/default.apk"
+
+      - name: Decode manifest and generate static report
+        run: |
+          apktool d --force --no-src \
+            --output "$RUNNER_TEMP/apk-decoded" \
+            "$RUNNER_TEMP/apk-input/default.apk"
+          python3 scripts/inspect_apk.py \
+            --apk "$RUNNER_TEMP/apk-input/default.apk" \
+            --manifest "$RUNNER_TEMP/apk-decoded/AndroidManifest.xml" \
+            --output "$RUNNER_TEMP/apk-report.md"
+          cat "$RUNNER_TEMP/apk-report.md" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publish inspection report
+        uses: actions/upload-artifact@v4
+        with:
+          name: apk-static-inspection
+          path: ${{ runner.temp }}/apk-report.md
+          if-no-files-found: error
+          retention-days: 3
