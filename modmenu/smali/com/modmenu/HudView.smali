@@ -18,7 +18,7 @@
 .end method
 
 .method protected onDraw(Landroid/graphics/Canvas;)V
-    .locals 7
+    .locals 13
     invoke-super {p0, p1}, Landroid/view/View;->onDraw(Landroid/graphics/Canvas;)V
     sget-boolean v0, Lcom/modmenu/OverlayMenu;->dim:Z
     if-eqz v0, :crosshair
@@ -46,16 +46,40 @@
 
     sub-float v5, v1, v2
     sub-float v6, v1, v3
-    invoke-virtual {p1, v0, v5, v0, v6, v4}, Landroid/graphics/Canvas;->drawLine(FFFFLandroid/graphics/Paint;)V
+    move-object v7, p1
+    move v8, v0
+    move v9, v5
+    move v10, v0
+    move v11, v6
+    move-object v12, v4
+    invoke-virtual/range {v7 .. v12}, Landroid/graphics/Canvas;->drawLine(FFFFLandroid/graphics/Paint;)V
     add-float v5, v1, v2
     add-float v6, v1, v3
-    invoke-virtual {p1, v0, v5, v0, v6, v4}, Landroid/graphics/Canvas;->drawLine(FFFFLandroid/graphics/Paint;)V
+    move-object v7, p1
+    move v8, v0
+    move v9, v5
+    move v10, v0
+    move v11, v6
+    move-object v12, v4
+    invoke-virtual/range {v7 .. v12}, Landroid/graphics/Canvas;->drawLine(FFFFLandroid/graphics/Paint;)V
     sub-float v5, v0, v2
     sub-float v6, v0, v3
-    invoke-virtual {p1, v5, v1, v6, v1, v4}, Landroid/graphics/Canvas;->drawLine(FFFFLandroid/graphics/Paint;)V
+    move-object v7, p1
+    move v8, v5
+    move v9, v1
+    move v10, v6
+    move v11, v1
+    move-object v12, v4
+    invoke-virtual/range {v7 .. v12}, Landroid/graphics/Canvas;->drawLine(FFFFLandroid/graphics/Paint;)V
     add-float v5, v0, v2
     add-float v6, v0, v3
-    invoke-virtual {p1, v5, v1, v6, v1, v4}, Landroid/graphics/Canvas;->drawLine(FFFFLandroid/graphics/Paint;)V
+    move-object v7, p1
+    move v8, v5
+    move v9, v1
+    move v10, v6
+    move v11, v1
+    move-object v12, v4
+    invoke-virtual/range {v7 .. v12}, Landroid/graphics/Canvas;->drawLine(FFFFLandroid/graphics/Paint;)V
 
     :done
     return-void
