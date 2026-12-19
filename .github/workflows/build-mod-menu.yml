@@ -78,6 +78,8 @@ jobs:
           set -o pipefail
           if ! apktool b "$RUNNER_TEMP/apk-decoded" \
             --output "$RUNNER_TEMP/mod-menu-unsigned.apk" 2>&1 | tee "$RUNNER_TEMP/apktool-build.log"; then
+            details=$(tail -n 5 "$RUNNER_TEMP/apktool-build.log" | tr '\n' ' ' | sed 's/%/%25/g; s/\r/%0D/g')
+            echo "::error title=apktool build failed::$details"
             echo '### apktool build failure' >> "$GITHUB_STEP_SUMMARY"
             tail -n 80 "$RUNNER_TEMP/apktool-build.log" >> "$GITHUB_STEP_SUMMARY"
             exit 1
