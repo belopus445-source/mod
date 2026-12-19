@@ -1,0 +1,240 @@
+# APK static inspection
+
+This report is based on archive metadata, the decoded manifest, and DEX type tables. The APK was not executed.
+
+## Manifest
+- Package: `com.pangames.kord`
+- Version code: `not declared`
+- Version name: `not declared`
+- Application label: `@string/app_name`
+- Activities (1): `com.unity3d.player.UnityPlayerActivity`
+- Permissions: `android.permission.INTERNET`, `android.permission.MODIFY_AUDIO_SETTINGS`, `android.permission.RECORD_AUDIO`
+
+## Runtime fingerprint
+- Likely engine markers: Unity IL2CPP, Unity metadata
+- DEX files: 1 (classes.dex)
+- Defined class descriptors: 163
+- Native libraries: 8
+
+## Largest archive entries
+- `assets/bin/Data/data.unity3d` — 77,621,580 bytes
+- `lib/arm64-v8a/libil2cpp.so` — 51,535,272 bytes
+- `lib/arm64-v8a/libunity.so` — 17,984,800 bytes
+- `assets/bin/Data/sharedassets0.resource` — 11,125,696 bytes
+- `lib/arm64-v8a/libRealtimeClient.so` — 10,288,496 bytes
+- `assets/bin/Data/Managed/Metadata/global-metadata.dat` — 9,173,776 bytes
+- `assets/bin/Data/sharedassets6.resource` — 8,189,472 bytes
+- `lib/arm64-v8a/libOVRPlugin.so` — 3,702,472 bytes
+- `assets/bin/Data/resources.resource` — 2,866,080 bytes
+- `lib/arm64-v8a/libOculusXRPlugin.so` — 2,749,432 bytes
+- `assets/bin/Data/sharedassets4.resource` — 2,114,208 bytes
+- `assets/bin/Data/unity default resources` — 1,121,184 bytes
+- `assets/lib/arm64-v8a/libdouble-conversion.so` — 566,512 bytes
+- `lib/arm64-v8a/libopenxr_loader.so` — 431,224 bytes
+- `lib/arm64-v8a/libovrplatformloader.so` — 389,368 bytes
+- `assets/lib/armeabi-v7a/libdouble-conversion.so` — 385,056 bytes
+- `assets/lib/arm64-v8a/libxplat_perflogger_conversions_conversions.so` — 347,160 bytes
+- `assets/lib/arm64-v8a/libxplat_third-party_zstd__zstd.so` — 345,784 bytes
+- `assets/bin/Data/Managed/Resources/mscorlib.dll-resources.dat` — 337,563 bytes
+- `assets/lib/armeabi-v7a/libxplat_perflogger_conversions_conversions.so` — 260,220 bytes
+- `assets/lib/armeabi-v7a/libxplat_third-party_zstd__zstd.so` — 234,216 bytes
+- `assets/lib/arm64-v8a/libxplat_perflogger_structured_data_structured_data.so` — 228,992 bytes
+- `assets/lib/arm64-v8a/libxplat_perflogger_perflogger.so` — 184,000 bytes
+- `assets/bin/Data/sharedassets3.resource` — 161,888 bytes
+- `assets/lib/arm64-v8a/libxplat_perflogger_synchronization_synchronization.so` — 147,264 bytes
+- `assets/lib/armeabi-v7a/libxplat_perflogger_structured_data_structured_data.so` — 144,324 bytes
+- `classes.dex` — 134,592 bytes
+- `assets/lib/armeabi-v7a/libxplat_perflogger_perflogger.so` — 130,348 bytes
+- `assets/bin/Data/Managed/Resources/System.Data.dll-resources.dat` — 93,718 bytes
+- `assets/lib/armeabi-v7a/libxplat_perflogger_synchronization_synchronization.so` — 87,908 bytes
+
+## File extensions
+
+- `.so`: 22
+- `.png`: 12
+- `.resource`: 6
+- `.dat`: 5
+- `.json`: 4
+- `[no extension]`: 2
+- `.properties`: 1
+- `.dex`: 1
+- `.config`: 1
+- `.unity3d`: 1
+- `.build_fingerprint`: 1
+- `.xml`: 1
+- `.arsc`: 1
+
+## Native libraries
+
+- `lib/arm64-v8a/libOVRPlugin.so`
+- `lib/arm64-v8a/libOculusXRPlugin.so`
+- `lib/arm64-v8a/libRealtimeClient.so`
+- `lib/arm64-v8a/libil2cpp.so`
+- `lib/arm64-v8a/libmain.so`
+- `lib/arm64-v8a/libopenxr_loader.so`
+- `lib/arm64-v8a/libovrplatformloader.so`
+- `lib/arm64-v8a/libunity.so`
+
+## DEX class names (first 160, alphabetical)
+
+- `bitter.jnibridge.JNIBridge`
+- `bitter.jnibridge.JNIBridge$a`
+- `com.UnityTechnologies.XR.Manifest.BuildConfig`
+- `com.UnityTechnologies.XR.Manifest.R`
+- `com.google.androidgamesdk.ChoreographerCallback`
+- `com.google.androidgamesdk.ChoreographerCallback$a`
+- `com.google.androidgamesdk.ChoreographerCallback$b`
+- `com.google.androidgamesdk.ChoreographerCallback$b-IA`
+- `com.google.androidgamesdk.SwappyDisplayManager`
+- `com.google.androidgamesdk.SwappyDisplayManager$a`
+- `com.google.androidgamesdk.SwappyDisplayManager$b`
+- `com.google.androidgamesdk.SwappyDisplayManager$b-IA`
+- `com.oculus.Integration.R`
+- `com.oculus.oculusplugin.BuildConfig`
+- `com.oculus.utilities.BatteryReceiver`
+- `com.oculus.utilities.HeadsetReceiver`
+- `com.oculus.utilities.VolumeReceiver`
+- `com.pangames.kord.BuildConfig`
+- `com.pangames.kord.R`
+- `com.pangames.kord.R$color`
+- `com.pangames.kord.R$id`
+- `com.pangames.kord.R$mipmap`
+- `com.pangames.kord.R$string`
+- `com.pangames.kord.R$style`
+- `com.unity.oculus.OculusUnity`
+- `com.unity.oculus.OculusUnity$$ExternalSyntheticLambda0`
+- `com.unity3d.player.A`
+- `com.unity3d.player.AudioVolumeHandler`
+- `com.unity3d.player.B`
+- `com.unity3d.player.BuildConfig`
+- `com.unity3d.player.C`
+- `com.unity3d.player.Camera2Wrapper`
+- `com.unity3d.player.D`
+- `com.unity3d.player.E`
+- `com.unity3d.player.F`
+- `com.unity3d.player.G`
+- `com.unity3d.player.GoogleARCoreApi`
+- `com.unity3d.player.H`
+- `com.unity3d.player.HFPStatus`
+- `com.unity3d.player.HFPStatus$1`
+- `com.unity3d.player.HFPStatus$a`
+- `com.unity3d.player.I`
+- `com.unity3d.player.IAssetPackManagerDownloadStatusCallback`
+- `com.unity3d.player.IAssetPackManagerMobileDataConfirmationCallback`
+- `com.unity3d.player.IAssetPackManagerStatusQueryCallback`
+- `com.unity3d.player.IPermissionRequestCallbacks`
+- `com.unity3d.player.IUnityPlayerLifecycleEvents`
+- `com.unity3d.player.J`
+- `com.unity3d.player.K`
+- `com.unity3d.player.K$a`
+- `com.unity3d.player.L`
+- `com.unity3d.player.M`
+- `com.unity3d.player.MultiWindowSupport`
+- `com.unity3d.player.N`
+- `com.unity3d.player.NativeLoader`
+- `com.unity3d.player.NetworkConnectivity`
+- `com.unity3d.player.NetworkConnectivityNougat`
+- `com.unity3d.player.NetworkConnectivityNougat$a`
+- `com.unity3d.player.O`
+- `com.unity3d.player.OrientationLockListener`
+- `com.unity3d.player.P`
+- `com.unity3d.player.PermissionFragment`
+- `com.unity3d.player.PermissionFragment$a`
+- `com.unity3d.player.PermissionFragment$b`
+- `com.unity3d.player.PlatformSupport`
+- `com.unity3d.player.PlayAssetDeliveryUnityWrapper`
+- `com.unity3d.player.Q`
+- `com.unity3d.player.R`
+- `com.unity3d.player.R$color`
+- `com.unity3d.player.R$id`
+- `com.unity3d.player.R$string`
+- `com.unity3d.player.R$style`
+- `com.unity3d.player.ReflectionHelper`
+- `com.unity3d.player.ReflectionHelper$a`
+- `com.unity3d.player.ReflectionHelper$b`
+- `com.unity3d.player.ReflectionHelper$c`
+- `com.unity3d.player.ReflectionHelper$d`
+- `com.unity3d.player.S`
+- `com.unity3d.player.SoftInputProvider`
+- `com.unity3d.player.T`
+- `com.unity3d.player.U`
+- `com.unity3d.player.UnityCoreAssetPacksStatusCallbacks`
+- `com.unity3d.player.UnityPermissions`
+- `com.unity3d.player.UnityPermissions$ModalWaitForPermissionResponse`
+- `com.unity3d.player.UnityPlayer`
+- `com.unity3d.player.UnityPlayer$A`
+- `com.unity3d.player.UnityPlayer$B`
+- `com.unity3d.player.UnityPlayer$C`
+- `com.unity3d.player.UnityPlayer$D`
+- `com.unity3d.player.UnityPlayer$D-IA`
+- `com.unity3d.player.UnityPlayer$E`
+- `com.unity3d.player.UnityPlayer$F`
+- `com.unity3d.player.UnityPlayer$F$a`
+- `com.unity3d.player.UnityPlayer$F-IA`
+- `com.unity3d.player.UnityPlayer$G`
+- `com.unity3d.player.UnityPlayer$G-IA`
+- `com.unity3d.player.UnityPlayer$SynchronizationTimeout`
+- `com.unity3d.player.UnityPlayer$a`
+- `com.unity3d.player.UnityPlayer$b`
+- `com.unity3d.player.UnityPlayer$b$a`
+- `com.unity3d.player.UnityPlayer$c`
+- `com.unity3d.player.UnityPlayer$d`
+- `com.unity3d.player.UnityPlayer$e`
+- `com.unity3d.player.UnityPlayer$f`
+- `com.unity3d.player.UnityPlayer$g`
+- `com.unity3d.player.UnityPlayer$h`
+- `com.unity3d.player.UnityPlayer$i`
+- `com.unity3d.player.UnityPlayer$j`
+- `com.unity3d.player.UnityPlayer$k`
+- `com.unity3d.player.UnityPlayer$l`
+- `com.unity3d.player.UnityPlayer$m`
+- `com.unity3d.player.UnityPlayer$n`
+- `com.unity3d.player.UnityPlayer$o`
+- `com.unity3d.player.UnityPlayer$p`
+- `com.unity3d.player.UnityPlayer$q`
+- `com.unity3d.player.UnityPlayer$r`
+- `com.unity3d.player.UnityPlayer$s`
+- `com.unity3d.player.UnityPlayer$t`
+- `com.unity3d.player.UnityPlayer$u`
+- `com.unity3d.player.UnityPlayer$v`
+- `com.unity3d.player.UnityPlayer$w`
+- `com.unity3d.player.UnityPlayer$x`
+- `com.unity3d.player.UnityPlayer$y`
+- `com.unity3d.player.UnityPlayer$z`
+- `com.unity3d.player.UnityPlayerActivity`
+- `com.unity3d.player.V`
+- `com.unity3d.player.W`
+- `com.unity3d.player.X`
+- `com.unity3d.player.Y`
+- `com.unity3d.player.Z`
+- `com.unity3d.player.a`
+- `com.unity3d.player.a.a`
+- `com.unity3d.player.a0`
+- `com.unity3d.player.b`
+- `com.unity3d.player.b0`
+- `com.unity3d.player.c`
+- `com.unity3d.player.c0`
+- `com.unity3d.player.c0$a`
+- `com.unity3d.player.d`
+- `com.unity3d.player.e`
+- `com.unity3d.player.f`
+- `com.unity3d.player.g`
+- `com.unity3d.player.h`
+- `com.unity3d.player.i`
+- `com.unity3d.player.j`
+- `com.unity3d.player.k`
+- `com.unity3d.player.l`
+- `com.unity3d.player.m`
+- `com.unity3d.player.n`
+- `com.unity3d.player.o`
+- `com.unity3d.player.p`
+- `com.unity3d.player.q`
+- `com.unity3d.player.r`
+- `com.unity3d.player.s`
+- `com.unity3d.player.t`
+- `com.unity3d.player.u`
+- `com.unity3d.player.v`
+- `com.unity3d.player.w`
+- `com.unity3d.player.x`
+- `com.unity3d.player.y`
+- 3 more omitted
