@@ -61,7 +61,7 @@ jobs:
         shell: bash
         run: |
           set -o pipefail
-          apktool d --force --no-src \
+          apktool d --force \
             --output "$RUNNER_TEMP/apk-decoded" \
             "$RUNNER_TEMP/apk-input/default.apk"
           if ! python scripts/inject_mod_menu.py --decoded-root "$RUNNER_TEMP/apk-decoded" 2>&1 | tee "$RUNNER_TEMP/patcher.log"; then
