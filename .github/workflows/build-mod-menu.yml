@@ -58,11 +58,19 @@ jobs:
           sha256sum "$RUNNER_TEMP/apk-input/default.apk" | tee "$RUNNER_TEMP/source.sha256"
 
       - name: Decode and patch Unity activity
+        shell: bash
         run: |
+          set -o pipefail
           apktool d --force --no-src \
             --output "$RUNNER_TEMP/apk-decoded" \
             "$RUNNER_TEMP/apk-input/default.apk"
-          python scripts/inject_mod_menu.py --decoded-root "$RUNNER_TEMP/apk-decoded"
+          if ! python scripts/inject_mod_menu.py --decoded-root "$RUNNER_TEMP/apk-decoded" 2>&1 | tee "$RUNNER_TEMP/patcher.log"; then
+            details=$(tail -n 5 "$RUNNER_TEMP/patcher.log" | tr '\n' ' ' | sed 's/%/%25/g; s/\r/%0D/g')
+            echo "::error title=APK patch failed::$details"
+            echo '### APK patch failure' >> "$GITHUB_STEP_SUMMARY"
+            tail -n 20 "$RUNNER_TEMP/patcher.log" >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
 
       - name: Assemble Smali and rebuild the APK
         shell: bash
