@@ -38,25 +38,8 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Install Android command-line tools
-        shell: bash
+      - name: Install apktool
         run: |
-          set -eu
-          export ANDROID_HOME="$RUNNER_TEMP/android-sdk"
-          mkdir -p "$ANDROID_HOME/cmdline-tools"
-          curl --fail --location --silent --show-error \
-            https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip \
-            --output "$RUNNER_TEMP/android-commandline-tools.zip"
-          unzip -q "$RUNNER_TEMP/android-commandline-tools.zip" -d "$ANDROID_HOME/cmdline-tools"
-          mv "$ANDROID_HOME/cmdline-tools/cmdline-tools" "$ANDROID_HOME/cmdline-tools/latest"
-          echo "ANDROID_HOME=$ANDROID_HOME" >> "$GITHUB_ENV"
-          echo "$ANDROID_HOME/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
-          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
-          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null
-
-      - name: Install Android build tools and apktool
-        run: |
-          sdkmanager --install "platforms;android-35" "build-tools;35.0.0"
           sudo apt-get update
           sudo apt-get install --yes apktool
 
@@ -80,39 +63,17 @@ jobs:
             --output "$RUNNER_TEMP/apk-decoded" \
             "$RUNNER_TEMP/apk-input/default.apk"
           python scripts/inject_mod_menu.py --decoded-root "$RUNNER_TEMP/apk-decoded"
-          if grep -R -q '^\.class .*Lcom/modmenu/OverlayMenu;' "$RUNNER_TEMP/apk-decoded"; then
-            echo "OverlayMenu class already exists in the source APK" >&2
-            exit 1
-          fi
-          if unzip -Z1 "$RUNNER_TEMP/apk-input/default.apk" | grep -qx 'classes2.dex'; then
-            echo "Source APK already contains classes2.dex; refusing to overwrite it" >&2
-            exit 1
-          fi
 
-      - name: Compile the overlay and rebuild the APK
+      - name: Assemble Smali and rebuild the APK
         shell: bash
         run: |
-          set -euo pipefail
-          android_jar="$ANDROID_HOME/platforms/android-35/android.jar"
-          build_tools="$ANDROID_HOME/build-tools/35.0.0"
-          mkdir -p "$RUNNER_TEMP/mod-menu-classes" "$RUNNER_TEMP/mod-menu-dex"
-          javac -encoding UTF-8 -source 8 -target 8 \
-            -Xlint:all,-deprecation,-options -Werror \
-            -bootclasspath "$android_jar" \
-            -d "$RUNNER_TEMP/mod-menu-classes" \
-            modmenu/src/com/modmenu/OverlayMenu.java
-          mapfile -t class_files < <(find "$RUNNER_TEMP/mod-menu-classes" -type f -name '*.class' -print | sort)
-          test "${#class_files[@]}" -gt 0
-          "$build_tools/d8" --lib "$android_jar" --min-api 23 \
-            --output "$RUNNER_TEMP/mod-menu-dex" "${class_files[@]}"
-          test -s "$RUNNER_TEMP/mod-menu-dex/classes.dex"
-          apktool b "$RUNNER_TEMP/apk-decoded" \
-            --output "$RUNNER_TEMP/mod-menu-unsigned.apk"
-          cp "$RUNNER_TEMP/mod-menu-dex/classes.dex" "$RUNNER_TEMP/mod-menu-dex/classes2.dex"
-          (cd "$RUNNER_TEMP/mod-menu-dex" && zip -q -X "$RUNNER_TEMP/mod-menu-unsigned.apk" classes2.dex)
-          "$build_tools/zipalign" -f -p 4 \
-            "$RUNNER_TEMP/mod-menu-unsigned.apk" \
-            "$RUNNER_TEMP/mod-menu-aligned.apk"
+          set -o pipefail
+          if ! apktool b "$RUNNER_TEMP/apk-decoded" \
+            --output "$RUNNER_TEMP/mod-menu-unsigned.apk" 2>&1 | tee "$RUNNER_TEMP/apktool-build.log"; then
+            echo '### apktool build failure' >> "$GITHUB_STEP_SUMMARY"
+            tail -n 80 "$RUNNER_TEMP/apktool-build.log" >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
 
       - name: Sign and verify APK
         env:
@@ -123,7 +84,6 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          build_tools="$ANDROID_HOME/build-tools/35.0.0"
           signing_keystore="$RUNNER_TEMP/mod-menu-signing.keystore"
           if [[ -n "${MOD_KEYSTORE_BASE64:-}" || -n "${MOD_KEY_ALIAS:-}" || -n "${MOD_STORE_PASSWORD:-}" || -n "${MOD_KEY_PASSWORD:-}" ]]; then
             [[ -n "${MOD_KEYSTORE_BASE64:-}" && -n "${MOD_KEY_ALIAS:-}" && -n "${MOD_STORE_PASSWORD:-}" && -n "${MOD_KEY_PASSWORD:-}" ]] || {
@@ -145,17 +105,15 @@ jobs:
             key_password=android
             echo "No persistent signing secrets configured; this build uses a temporary debug key." >> "$GITHUB_STEP_SUMMARY"
           fi
-          "$build_tools/apksigner" sign \
-            --ks "$signing_keystore" \
-            --ks-key-alias "$key_alias" \
-            --ks-pass "pass:$store_password" \
-            --key-pass "pass:$key_password" \
-            --out "$RUNNER_TEMP/mod-menu.apk" \
-            "$RUNNER_TEMP/mod-menu-aligned.apk"
-          "$build_tools/apksigner" verify --verbose "$RUNNER_TEMP/mod-menu.apk"
+          jarsigner -keystore "$signing_keystore" \
+            -storepass "$store_password" -keypass "$key_password" \
+            -sigalg SHA256withRSA -digestalg SHA-256 \
+            -signedjar "$RUNNER_TEMP/mod-menu.apk" \
+            "$RUNNER_TEMP/mod-menu-unsigned.apk" "$key_alias"
+          jarsigner -verify -verbose "$RUNNER_TEMP/mod-menu.apk"
           cat "$RUNNER_TEMP/source.sha256" >> "$GITHUB_STEP_SUMMARY"
           echo "Built visual-overlay APK: $(stat -c '%s' "$RUNNER_TEMP/mod-menu.apk") bytes" >> "$GITHUB_STEP_SUMMARY"
-          echo "A build signed with the temporary debug key cannot update the original app; uninstall the original before installing it." >> "$GITHUB_STEP_SUMMARY"
+          echo "This APK uses v1 signing. A temporary-key build cannot update the original app; uninstall the original before installing it." >> "$GITHUB_STEP_SUMMARY"
 
       - name: Publish mod-menu APK artifact
         uses: actions/upload-artifact@v4

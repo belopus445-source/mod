@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import pathlib
 import re
+import shutil
 import sys
 
 ACTIVITY_SUFFIX = ("com", "unity3d", "player", "UnityPlayerActivity.smali")
@@ -74,7 +75,32 @@ def inject(decoded_root: pathlib.Path) -> pathlib.Path:
 
     patched = patch_method(original, "onCreate(Landroid/os/Bundle;)V", SHOW_CALL)
     patched = patch_method(patched, "onDestroy()V", HIDE_CALL)
-    activity_path.write_text("".join(patched), encoding="utf-8")
+    source_dir = pathlib.Path(__file__).resolve().parent.parent / "modmenu" / "smali" / "com" / "modmenu"
+    expected_classes = {
+        "OverlayMenu.smali",
+        "MenuClickListener.smali",
+        "ToggleListener.smali",
+        "HudView.smali",
+    }
+    helper_files = {path.name: path for path in source_dir.glob("*.smali")}
+    if set(helper_files) != expected_classes:
+        raise PatchError(
+            "mod-menu Smali inventory mismatch: "
+            f"expected {sorted(expected_classes)}, found {sorted(helper_files)}"
+        )
+
+    smali_root = activity_path.parents[3]
+    helper_target = smali_root / "com" / "modmenu"
+    if helper_target.exists():
+        raise PatchError(f"mod-menu package already exists: {helper_target}")
+    helper_target.mkdir(parents=True)
+    try:
+        for name in sorted(expected_classes):
+            shutil.copy2(helper_files[name], helper_target / name)
+        activity_path.write_text("".join(patched), encoding="utf-8")
+    except OSError:
+        shutil.rmtree(helper_target, ignore_errors=True)
+        raise
     return activity_path
 
 

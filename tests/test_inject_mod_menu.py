@@ -47,6 +47,13 @@ class InjectModMenuTests(unittest.TestCase):
                 "invoke-super {p0}, Landroid/app/Activity;->onDestroy()V\n" + HIDE_CALL,
                 first,
             )
+            helper_names = {
+                path.name for path in (root / "smali" / "com" / "modmenu").glob("*.smali")
+            }
+            self.assertEqual(
+                helper_names,
+                {"OverlayMenu.smali", "MenuClickListener.smali", "ToggleListener.smali", "HudView.smali"},
+            )
             inject(root)
             self.assertEqual(activity.read_text(encoding="utf-8"), first)
 
