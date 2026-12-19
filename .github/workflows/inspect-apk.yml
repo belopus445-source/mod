@@ -3,7 +3,7 @@ name: Inspect released APK
 on:
   push:
     branches:
-      - arena/fbcd1382-mod
+      - arena/cd42e7b0-mod
     paths:
       - .github/workflows/inspect-apk.yml
       - scripts/inspect_apk.py
@@ -65,7 +65,7 @@ jobs:
 
   publish-report:
     needs: inspect
-    if: github.ref == 'refs/heads/arena/fbcd1382-mod' && needs.inspect.result == 'success'
+    if: github.ref == 'refs/heads/arena/cd42e7b0-mod' && needs.inspect.result == 'success'
     runs-on: ubuntu-24.04
     permissions:
       contents: write
