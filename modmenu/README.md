@@ -4,7 +4,7 @@ The injected menu adds an in-app Android overlay to the Unity activity. Its two 
 
 ## Build
 
-Run **Build visual mod-menu APK** from the repository's Actions tab, or push changes to the active build branch. The workflow downloads `default.apk` from the repository's `rawapk` release, decodes it with apktool, patches `UnityPlayerActivity`, assembles the overlay Smali into the app's DEX, rebuilds and signs the APK, then publishes `visual-mod-menu-apk` as a seven-day artifact.
+Run **Build visual mod-menu APK** from the repository's Actions tab, or push changes to the active build branch. The workflow downloads `default.apk` from the repository's `rawapk` release, decodes code with apktool without rebuilding Android resources, patches `UnityPlayerActivity`, assembles the overlay Smali into the primary DEX, replaces only `classes.dex` while preserving the original app resources, signs the APK, then publishes `visual-mod-menu-apk` as a seven-day artifact.
 
 For a stable signing identity, configure all four repository Actions secrets: `MOD_KEYSTORE_BASE64`, `MOD_KEY_ALIAS`, `MOD_STORE_PASSWORD`, and `MOD_KEY_PASSWORD`. If none are configured, the workflow uses a temporary debug key. That APK is installable as a fresh app but cannot update the original installation or a later build signed with a different temporary key; uninstall the original before installing it.
 

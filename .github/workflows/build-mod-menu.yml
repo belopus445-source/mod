@@ -8,7 +8,9 @@ on:
       - .github/workflows/build-mod-menu.yml
       - modmenu/**
       - scripts/inject_mod_menu.py
+      - scripts/repack_apk.py
       - tests/test_inject_mod_menu.py
+      - tests/test_repack_apk.py
   workflow_dispatch:
 
 permissions:
@@ -61,7 +63,7 @@ jobs:
         shell: bash
         run: |
           set -o pipefail
-          apktool d --force \
+          apktool d --force --no-res \
             --output "$RUNNER_TEMP/apk-decoded" \
             "$RUNNER_TEMP/apk-input/default.apk"
           if ! python scripts/inject_mod_menu.py --decoded-root "$RUNNER_TEMP/apk-decoded" 2>&1 | tee "$RUNNER_TEMP/patcher.log"; then
@@ -72,18 +74,33 @@ jobs:
             exit 1
           fi
 
-      - name: Assemble Smali and rebuild the APK
+      - name: Assemble Smali and replace the APK DEX
         shell: bash
         run: |
           set -o pipefail
-          if ! apktool b "$RUNNER_TEMP/apk-decoded" \
-            --output "$RUNNER_TEMP/mod-menu-unsigned.apk" 2>&1 | tee "$RUNNER_TEMP/apktool-build.log"; then
+          if ! apktool b --no-res "$RUNNER_TEMP/apk-decoded" \
+            --output "$RUNNER_TEMP/apktool-intermediate.apk" 2>&1 | tee "$RUNNER_TEMP/apktool-build.log"; then
             details=$(tail -n 5 "$RUNNER_TEMP/apktool-build.log" | tr '\n' ' ' | sed 's/%/%25/g; s/\r/%0D/g')
-            echo "::error title=apktool build failed::$details"
-            echo '### apktool build failure' >> "$GITHUB_STEP_SUMMARY"
+            echo "::error title=apktool Smali assembly failed::$details"
+            echo '### apktool Smali assembly failure' >> "$GITHUB_STEP_SUMMARY"
             tail -n 80 "$RUNNER_TEMP/apktool-build.log" >> "$GITHUB_STEP_SUMMARY"
             exit 1
           fi
+          python - "$RUNNER_TEMP/apktool-intermediate.apk" "$RUNNER_TEMP/patched-classes.dex" <<'PY'
+          import pathlib
+          import sys
+          import zipfile
+
+          apk_path, dex_path = map(pathlib.Path, sys.argv[1:])
+          with zipfile.ZipFile(apk_path) as apk:
+              dex = apk.read("classes.dex")
+          dex_path.write_bytes(dex)
+          print(f"Assembled classes.dex: {len(dex):,} bytes")
+          PY
+          python scripts/repack_apk.py \
+            --source "$RUNNER_TEMP/apk-input/default.apk" \
+            --dex "$RUNNER_TEMP/patched-classes.dex" \
+            --output "$RUNNER_TEMP/mod-menu-unsigned.apk"
 
       - name: Sign and verify APK
         env:
